@@ -1,0 +1,6 @@
+{
+  "KHNUM.Settings.Enabled.Name": "Show animated figures",
+  "KHNUM.Settings.Enabled.Hint": "Per player. When off, tokens show their normal 2D image.",
+  "KHNUM.Settings.IdleRate.Name": "Idle redraws per second",
+  "KHNUM.Settings.IdleRate.Hint": "How often resting figures are redrawn. Lower is lighter on slow machines."
+}

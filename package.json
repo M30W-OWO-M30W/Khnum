@@ -1,0 +1,25 @@
+{
+  "name": "khnum",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Animated 3D figures on Foundry VTT's own 2D canvas (working name).",
+  "scripts": {
+    "build": "vite build",
+    "watch": "vite build --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "harness:build": "vite build --config test/harness/vite.config.ts",
+    "harness:check": "node test/harness/check.mjs"
+  },
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "pixi.js": "^7.4.3",
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0",
+    "vitest": "^3.0.0"
+  }
+}

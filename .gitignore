@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test/harness/dist/
+test/harness/public/models/
+test/harness/public/pixi.min.js
+*.log
+__pycache__/
+*.pyc
+pipeline/out/
