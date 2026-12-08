@@ -41,6 +41,8 @@ What this means:
 - Candidates for that step with Apache-2.0 weights: Qwen-Image-Edit and FLUX.2 klein 4B.
 - TRELLIS.2 code and weights are MIT.
 
+The generated test models themselves are on the `test-assets` branch, to keep `main` small.
+
 `src/figures/library.ts` now stands models that have no skeleton on the ground and centres them,
 so generated models can be looked at on the review sheet (`view.html?model=...`) as they come.
 
@@ -105,10 +107,33 @@ Other flaws in the result:
 - The sculpt's own face is crude, because the generator saw a face about 70 pixels wide.
 - The model is as generated: 380,000 triangles, 19 MB, no skeleton.
 
-What to change when this runs on our own machine:
+## Which painter instead (looked up 8 December 2026, nothing run yet)
 
-- Use a painter that is given the sculpt's depth along with the picture, so it is held to the
-  shapes instead of asked in words to respect them. That removes most seams and rejections.
-- Lay the texture out again before painting, so the head gets a fair share of it.
-- Add a step that takes the painted light back out of the colours.
-- No daily allowance: the remaining views of this figure are about ten minutes of work.
+The repaint needs a painter that is given the shape. Read from each project's own repository,
+model card, licence file or demo source; none of it has been tried here yet.
+
+| Painter | How the paint is held to the shape | Licence | Where it can run |
+|---|---|---|---|
+| **TRELLIS.2 texturing** (`Trellis2TexturingPipeline`, `example_texturing.py`) | Paints in 3D: colour is generated in a grid of cells around the given mesh, from one reference picture. No cameras, so views cannot disagree. | MIT, code and weights. Three parts to swap before selling with it: the default background remover (RMBG-2.0, non-commercial), nvdiffrast (research and evaluation only), and DINOv3 (Meta's own licence, to be read). | "At least 24 GB" by its README. Microsoft's hosted demo does not offer it. A third-party demo does: `Upsampler/trellis-2`, endpoint `/texture_mesh(mesh_file, image, seed, resolution, texture_size)`. |
+| **Hunyuan3D-Paint 2.1** | Draws six or more views together, each guided by the mesh's normals and positions, then lays them on. | Tencent community licence: not valid in the EU, the UK or South Korea, and it restricts what its output may be used for. Not for a product sold worldwide. | 21 GB. Third-party demo `Upsampler/hunyuan3d-paint`. A yardstick only. |
+| **MV-Adapter** image-to-texture | Six views drawn together with geometry guidance (on SDXL). | Apache-2.0; SDXL is OpenRAIL++. Its own baker needs nvdiffrast, but our laying-on code can take its place. | About 16 GB. Its hosted demo is broken today. |
+| **Qwen-Image-Edit-2509 / 2511** | Still one view at a time, but accepts a depth or edge picture as a guide and up to three input pictures (guide plus a reference of the character). Pins features to the sculpt; does not make views agree. | Apache-2.0. | Official hosted demos `Qwen/Qwen-Image-Edit-2509` and `-2511`. |
+
+Others looked at and set aside: UniTEX (needs FLUX.1-dev, non-commercial), SeqTex (no licence),
+Step1X-3D (demo paused, 27 GB and up), SUPRA-Tex (one part non-commercial), NaTex (not released).
+
+One caution: TRELLIS.2's texturing uses the same colour model that painted the smeared face in the
+first place. Run on the whole figure it would smear it again. The plan is to run it on the head
+alone, so the head fills the whole grid, with one sharp close-up of the face as the reference.
+
+Plan, in order:
+
+1. One close-up picture of the face that fits the sculpt: Qwen-Image-Edit-2511 with a depth render
+   of the head as its guide.
+2. The head cut from the model and painted by TRELLIS.2 texturing from that one picture.
+3. Body as now, through cameras; cloth has no features to double.
+4. If the head-only pass works, the same two steps move to our own machine, with the three
+   licence swaps above. If it does not, MV-Adapter with our own laying-on code is next.
+
+Also still to do on our own machine: lay the texture out again so the head gets a fair share of
+it, and take the painted light back out of the colours.
