@@ -2,8 +2,9 @@
  * Art review sheet for one figure: large views from four sides, a head-and-shoulders view,
  * and the figure at real token size from eight directions.
  * Query: ?model=Bandit.glb&clip=Idle&t=0.5&hide=Hood,Cloak
- * Also: ?strips=Idle,Walk for a contact sheet of clips, ?film to step through clips from a script.
+ * Also: ?clay for the bare sculpt without textures, ?strips=Idle,Walk for a contact sheet of clips, ?film to step through clips from a script.
  */
+import * as THREE from "three";
 import { Figure } from "../../src/figures/figure";
 import { FigureLibrary } from "../../src/figures/library";
 import { FigureSheet, type SheetOptions } from "../../src/figures/sheet";
@@ -14,6 +15,8 @@ const query = new URLSearchParams(location.search);
 const model = query.get("model") ?? "Bandit.glb";
 const clip = query.get("clip") ?? "Idle";
 const time = Number(query.get("t") ?? 0);
+// ?clay shows the bare sculpt in one plain colour, with no textures: what is really modelled and what is only painted on.
+const clay = query.has("clay") ? new THREE.MeshStandardMaterial({ color: 0xb9b3a8, roughness: 0.8, metalness: 0 }) : null;
 const hidden = Object.fromEntries((query.get("hide") ?? "").split(",").filter(Boolean).map((name) => [name, false]));
 const dpr = Math.min(2, window.devicePixelRatio || 1);
 const GRID = 100;
@@ -114,6 +117,7 @@ const ready = (async () => {
   const shot = (options: SheetOptions, facing: number, x: number, y: number, sizePx: number, heightSquares: number | null = 1.15) => {
     const sheet = new FigureSheet({ cols: 1, rows: 1, ...options });
     const figure = new Figure(`v${count++}`, template, { parts: hidden, heightSquares: heightSquares ?? undefined });
+    if (clay) figure.root.traverse((node: any) => { if (node.isMesh) node.material = clay; });
     figure.snapFacing(facing);
     sheet.add(figure);
     figure.preview(clip, time);
