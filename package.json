@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "harness:build": "vite build --config test/harness/vite.config.ts",
-    "harness:check": "node test/harness/check.mjs"
+    "harness:check": "node test/harness/check.mjs",
+    "repaint:build": "vite build --config pipeline/art_to_3d/repaint/vite.config.ts"
   },
   "dependencies": {
     "three": "^0.187.0"

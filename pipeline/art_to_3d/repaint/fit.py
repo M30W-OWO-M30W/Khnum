@@ -1,0 +1,96 @@
+"""Checks a repainted picture against the view it was made from and marks the parts that can be trusted.
+
+  python3 fit.py <dir> <view> <repainted picture>
+
+Reads <dir>/<view>.png, <view>.outline.png and <view>.depth.png (written by `repaint.mjs views`).
+Writes <dir>/<view>.paint.png (the repaint at the view's size), <view>.mask.png (white where the paint
+may be used) and <view>.fit.jpg (view, repaint, and what was thrown away, for a person to check).
+
+An image model asked to repaint a picture mostly keeps things where they were, but not always: it may
+draw a hat a little larger or thin out the hair. So paint is dropped
+  - outside the figure, in either picture;
+  - around any edge where one part of the model passes in front of a differently coloured part and
+    the repaint has no edge to match, because there the repaint has moved the boundary.
+Colour boundaries with no step in depth (a strap lying on a shirt) are not checked: an old, smeared
+paint job is full of false ones, and cleaning those away is the point of the repaint.
+"""
+import sys
+
+import numpy as np
+from PIL import Image
+from rembg import new_session, remove
+from scipy import ndimage
+
+DEPTH_RANGE = 3.0  # figure heights between the camera's near and far limits; matches the repaint page
+STEP = 0.012  # a jump in distance, in figure heights, that counts as one part passing in front of another
+
+
+def edges(image):
+    """Edge strength of a colour picture, about 1 for a hard black-to-white step."""
+    smooth = ndimage.gaussian_filter(image, sigma=(1.0, 1.0, 0))
+    across = ndimage.sobel(smooth, axis=1)
+    down = ndimage.sobel(smooth, axis=0)
+    return np.sqrt(across**2 + down**2).max(axis=2) / 4.0
+
+
+def disc(radius):
+    y, x = np.ogrid[-radius : radius + 1, -radius : radius + 1]
+    return x * x + y * y <= radius * radius
+
+
+def main():
+    folder, name, repainted = sys.argv[1:4]
+    view = Image.open(f"{folder}/{name}.png").convert("RGB")
+    size = view.size
+    px = size[0] / 1024  # distances below are given for a 1024 px picture
+    paint = Image.open(repainted).convert("RGB").resize(size, Image.LANCZOS)
+    render = np.asarray(view, np.float32) / 255
+    painted = np.asarray(paint, np.float32) / 255
+    figure = np.asarray(Image.open(f"{folder}/{name}.outline.png").convert("L"), np.float32) / 255 > 0.5
+    packed = np.asarray(Image.open(f"{folder}/{name}.depth.png").convert("RGB"), np.float32)
+    depth = (packed[..., 0] + packed[..., 1] / 255) / 255 * DEPTH_RANGE
+
+    # The figure as the repaint shows it.
+    cut = remove(paint, session=new_session("birefnet-general"), only_mask=True, post_process_mask=True)
+    shown = np.asarray(cut.convert("L"), np.float32) / 255 > 0.5
+
+    # Places where one part passes in front of another...
+    jump = np.zeros(depth.shape, bool)
+    for axis in (0, 1):
+        step = np.abs(np.diff(depth, axis=axis)) > STEP
+        pad = [(0, 0), (0, 0)]
+        pad[axis] = (0, 1)
+        jump |= np.pad(step, pad)
+        pad[axis] = (1, 0)
+        jump |= np.pad(step, pad)
+    jump &= ndimage.binary_erosion(figure, disc(2))  # the figure's own outline is handled by `shown`
+    # ...and the two parts differ in colour, so a moved boundary would put the wrong colour down.
+    boundary = jump & ndimage.binary_dilation(edges(render) > 0.06, disc(round(2 * px)))
+    kept = ndimage.binary_dilation(edges(painted) > 0.05, disc(round(5 * px)))
+    moved = boundary & ~kept
+    labels, count = ndimage.label(ndimage.binary_dilation(moved, disc(1)))
+    if count:
+        sizes = ndimage.sum(moved, labels, range(1, count + 1))
+        moved &= np.isin(labels, 1 + np.flatnonzero(sizes >= 10 * px))
+    untrusted = ndimage.binary_dilation(moved, disc(round(14 * px)))
+
+    usable = ndimage.binary_erosion(figure & shown, disc(round(3 * px))) & ~untrusted
+    soft = np.clip((ndimage.gaussian_filter(usable.astype(np.float32), 3 * px) - 0.5) * 2, 0, 1)
+
+    paint.save(f"{folder}/{name}.paint.png")
+    Image.fromarray((soft * 255).astype(np.uint8)).save(f"{folder}/{name}.mask.png")
+
+    dropped = painted.copy()
+    lost = figure & (soft < 0.5)
+    dropped[lost] = dropped[lost] * 0.35 + np.array([1.0, 0.0, 1.0], np.float32) * 0.65
+    sheet = Image.new("RGB", (size[0] * 3, size[1]))
+    for i, picture in enumerate((render, painted, dropped)):
+        sheet.paste(Image.fromarray((picture * 255).astype(np.uint8)), (i * size[0], 0))
+    sheet.save(f"{folder}/{name}.fit.jpg", quality=88)
+
+    both = (figure & shown).sum() / max(1, (figure | shown).sum())
+    print(f"{name}: outlines agree {both:.0%}; paint kept on {(figure & (soft >= 0.5)).sum() / max(1, figure.sum()):.0%} of the figure; "
+          f"{moved.sum()} px of boundary moved")
+
+
+main()

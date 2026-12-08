@@ -15,10 +15,12 @@
   },
   "include": [
     "src",
-    "test"
+    "test",
+    "pipeline/art_to_3d/repaint"
   ],
   "exclude": [
     "test/harness/vite.config.ts",
+    "pipeline/art_to_3d/repaint/vite.config.ts",
     "test/harness/dist",
     "dist"
   ]

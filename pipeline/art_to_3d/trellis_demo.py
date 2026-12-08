@@ -2,7 +2,10 @@
   python3 trellis_demo.py api
   python3 trellis_demo.py pre <image> <out.png>
   python3 trellis_demo.py gen <preprocessed.png> <out.glb> [resolution] [seed] [triangles] [texture]
+The colour stage's guidance and step count can be set with TEX_GUIDANCE and TEX_STEPS (demo defaults 1.0 and 12).
+Raising them did not help in our tests: see docs/art-to-3d/README.md.
 """
+import os
 import shutil
 import sys
 
@@ -27,7 +30,7 @@ elif mode == "gen":
         handle_file(image), seed, resolution,
         7.5, 0.7, 12, 5.0,
         7.5, 0.5, 12, 3.0,
-        1.0, 0.0, 12, 3.0,
+        float(os.environ.get("TEX_GUIDANCE", 1.0)), 0.0, int(os.environ.get("TEX_STEPS", 12)), 3.0,
         triangles, texture,
         api_name="/generate_glb",
     )
