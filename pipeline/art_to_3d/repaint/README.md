@@ -70,6 +70,32 @@ So: one repaint-style pass on the front of the head, where the big corrections a
 the right hair colour), then restore-style passes for every other view, and a second restore pass on
 the front to tidy what the first left.
 
+The requests that worked on Qwen-Image-Edit (`../redraw_demo.py`), for the test figure:
+
+- Front of the head, first pass:
+
+  > Keep the composition of this image exactly as it is: same camera, same crop, same outline, every
+  > shape in the same position at the same size, still cut off by the picture edges. Do not turn it
+  > into a bust and do not add or remove anything. Only repaint the surface colours in sharp,
+  > high-quality, realistic detail: a lifelike weathered face with clear brown eyes with irises and
+  > whites, dark eyebrows, tanned skin and a dark brown moustache; long dark brown hair instead of
+  > purple hair; the same purple hat, white shirt and red cloak with crisp fabric detail. Soft even
+  > lighting, same plain light grey background.
+
+- Every other view:
+
+  > Restore and enhance this image to high quality. Sharpen it, add fine realistic surface detail,
+  > and clean up the blurry, streaky and smeared patches so the skin, hair, hat and cloth look crisp
+  > and natural. This is a restoration, not a redesign: every outline, shape, fold, strap and edge
+  > must stay exactly where it is, at the same size, with the same colours, the same crop and the
+  > same plain light grey background. Do not add, remove or redraw anything.
+
+- Where a restore pass still changed a colour (the back view turned the hat black), add a line that
+  names them: "Colours stay as they are: purple felt hat, dark brown hair, tanned skin, off-white
+  linen shirt, red cloak, black breeches, brown leather straps and brown leather sandals."
+
+`example-views.json` is the camera list the test figure was painted with.
+
 ## What each part does
 
 - `page.ts`, `repaint.mjs` - the drawing and the laying-on, done with three.js in a headless browser

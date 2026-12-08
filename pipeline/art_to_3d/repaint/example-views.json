@@ -1,0 +1,10 @@
+[
+  {"name": "head_front", "yaw": 0, "pitch": 0, "target": [0, 0.87, 0], "span": 0.3, "priority": 9, "bake": {"window": [0.515, 0.34, 0.17, 0.21]}},
+  {"name": "head_left", "yaw": 50, "pitch": 0, "target": [0, 0.87, 0], "span": 0.3, "priority": 3},
+  {"name": "head_right", "yaw": -50, "pitch": 0, "target": [0, 0.87, 0], "span": 0.3, "priority": 3},
+  {"name": "body_front", "yaw": 0, "pitch": 0, "target": [0, 0.5, 0], "span": 1.08},
+  {"name": "body_back", "yaw": 180, "pitch": 0, "target": [0, 0.5, 0], "span": 1.08},
+  {"name": "body_left", "yaw": 90, "pitch": 0, "target": [0, 0.5, 0], "span": 1.08},
+  {"name": "body_right", "yaw": -90, "pitch": 0, "target": [0, 0.5, 0], "span": 1.08},
+  {"name": "top_front", "yaw": 0, "pitch": 55, "target": [0, 0.72, 0], "span": 0.75, "priority": 1.5}
+]

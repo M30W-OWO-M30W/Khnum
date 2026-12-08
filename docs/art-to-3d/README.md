@@ -43,3 +43,62 @@ What this means:
 
 `src/figures/library.ts` now stands models that have no skeleton on the ground and centres them,
 so generated models can be looked at on the review sheet (`view.html?model=...`) as they come.
+
+## Repainting the sculpt
+
+The generated figure's shape was good enough; its colours were not. With the textures removed it
+looked almost better than with them, the face worst of all. Three causes:
+
+- The generator paints from one picture of the whole figure, in which the face is about 70 pixels
+  wide. It has nothing to paint eyes from.
+- Turning its settings up (1536 instead of 1024, a 4096 texture, more steps, stronger guidance)
+  sharpened the sculpt and made the colours worse: red eye sockets, a wet shine, hair still purple.
+  Row 2 of `repaint-in-game-light.jpg`.
+- Its texture is cut into thousands of small scraps, and the face gets about 250 by 280 texels of
+  a 4096 by 4096 picture: under 1% of the part that is used at all.
+
+So the colours are now done as a separate step, `pipeline/art_to_3d/repaint/` (see its README for
+how to run it). The sculpt is drawn from set cameras, an image-editing model repaints each picture,
+and the paint is laid back onto the model's own texture through the same cameras. The shape is not
+touched.
+
+| Picture | Shows |
+|---|---|
+| `repaint-before-after.jpg` | The same sculpt from the same five cameras in flat light, with the generator's colours and repainted. |
+| `repaint-in-game-light.jpg` | The review sheet: the first generated model, the one regenerated at the highest settings, and that one repainted with a matt finish. |
+| `repaint-wording.jpg` | One view, repainted on two wordings: "repaint" redraws the clothes, "restore" keeps every shape. |
+| `repaint-checks.jpg` | What the checking step keeps and throws away, and a repaint it rejected whole. |
+
+What the test showed:
+
+- It works. The face went from a smear with red sockets to a weathered face with real eyes, the
+  hair from purple to brown, the cloth from streaks to weave and folds, all on the same sculpt.
+- Wording decides most of it. Asked to repaint, the image model redraws; asked to restore, it keeps
+  shapes where they are (outlines agreed 96 to 100%).
+- Views have to be done one after another, each drawn from the model as painted so far, with the
+  front of the face finished first. Each spot on the model must take its paint from one camera;
+  averaging two repaints gives ghosted eyes.
+- Shown something blurry with little in it (the back of the head), the image model invents: a
+  leather strap, a waistcoat. Such repaints are now rejected automatically.
+- The result here uses 8 views; getting them took about a dozen repaints, counting the ones
+  thrown away. Each took about 85 seconds on the hosted demo, and a day's allowance on a Hugging
+  Face PRO account ran out after those plus two model generations.
+
+Flaws still in the result:
+
+- Dark streaks down the figure's right cheek. The sculpt has thin strands of hair hanging over the
+  face, and the paint follows them.
+- Faint seams where two cameras meet, on the cheeks and the shirt.
+- The top of the hat is blotchy from above, and the back of the head is painted only from the
+  whole-body view. The close views of both were rejected or never made before the allowance ran out.
+- Light and shadow painted by the image model are baked into the colours.
+- The face is still held to about 250 texels across by the generator's texture layout.
+- The model is as generated: 380,000 triangles, 19 MB, no skeleton.
+
+What to change when this runs on our own machine:
+
+- Use a painter that is given the sculpt's depth along with the picture, so it is held to the
+  shapes instead of asked in words to respect them. That removes most seams and rejections.
+- Lay the texture out again before painting, so the head gets a fair share of it.
+- Add a step that takes the painted light back out of the colours.
+- No daily allowance: the remaining views of this figure are about ten minutes of work.
