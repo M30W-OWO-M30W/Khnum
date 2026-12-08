@@ -11,6 +11,8 @@ export interface FigureTemplate {
   height: number;
   triangles: number;
   bones: number;
+  /** How tall the figure should stand on the table, in grid squares, when the model itself says so. */
+  heightSquares?: number;
 }
 
 export class FigureLibrary {
@@ -25,7 +27,9 @@ export class FigureLibrary {
         const box = new THREE.Box3().setFromObject(gltf.scene);
         let triangles = 0;
         let bones = 0;
+        let heightSquares: number | undefined;
         gltf.scene.traverse((node) => {
+          if (typeof node.userData?.heightSquares === "number") heightSquares = node.userData.heightSquares;
           const mesh = node as THREE.Mesh;
           if (mesh.isMesh) {
             const geometry = mesh.geometry;
@@ -40,6 +44,7 @@ export class FigureLibrary {
           height: Math.max(0.001, box.max.y - Math.min(0, box.min.y)),
           triangles: Math.round(triangles),
           bones,
+          heightSquares,
         };
       });
       // A failed download must not poison the cache for the rest of the session.

@@ -2,11 +2,11 @@
 import * as THREE from "three";
 import { clone as cloneSkinned } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { Director, type DirectorInput, type PoseCommand } from "./director";
-import { candidates, guessClipTable, type ClipTable } from "./clips";
+import { candidates, clipTableFor, type ClipTable } from "./clips";
 import type { FigureTemplate } from "./library";
 
 export interface FigureOptions {
-  /** How tall the figure stands, in grid squares. A medium humanoid is a little over one square. */
+  /** How tall the figure stands, in grid squares. Defaults to what the model asks for, else a little over one square. */
   heightSquares?: number;
   /** Named parts of the model to show or hide, e.g. { "2H_Sword": false }. Used for what is in hand. */
   parts?: Record<string, boolean>;
@@ -35,11 +35,11 @@ export class Figure {
 
   constructor(readonly id: string, private template: FigureTemplate, options: FigureOptions = {}) {
     const model = cloneSkinned(template.scene);
-    const scale = (options.heightSquares ?? 1.15) / template.height;
+    const scale = (options.heightSquares ?? template.heightSquares ?? 1.15) / template.height;
     model.scale.setScalar(scale);
     this.root.add(model);
     this.seed = options.seed ?? 0;
-    this.table = options.clipTable ?? guessClipTable([...template.clips.keys()]);
+    this.table = options.clipTable ?? clipTableFor([...template.clips.keys()]);
     if (options.parts) this.setParts(options.parts);
 
     this.mixer = new THREE.AnimationMixer(model);
@@ -98,6 +98,24 @@ export class Figure {
       this.root.rotation.y += step;
     }
     return true;
+  }
+
+  /** Freeze the figure at a moment of a named clip. For previews and art review, not for play. */
+  preview(clipName: string | null, seconds = 0): void {
+    this.mixer.stopAllAction();
+    this.action = null;
+    const clip = clipName ? this.template.clips.get(clipName) : undefined;
+    if (clip) {
+      const action = this.mixer.clipAction(clip);
+      action.reset();
+      action.play();
+      action.paused = true;
+      action.time = Math.min(seconds, clip.duration);
+      this.action = action;
+    }
+    this.mixer.update(0);
+    this.settled = true;
+    this.needsDraw = true;
   }
 
   dispose(): void {

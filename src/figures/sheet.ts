@@ -171,6 +171,8 @@ export class FigureSheet {
   dispose(): void {
     for (const id of [...this.figures.keys()]) this.remove(id);
     this.renderer.dispose();
+    // Browsers allow only a handful of WebGL contexts; give this one back straight away.
+    this.renderer.forceContextLoss();
   }
 
   private viewport(cell: number): void {

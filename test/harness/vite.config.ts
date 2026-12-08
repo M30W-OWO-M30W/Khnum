@@ -11,6 +11,6 @@ export default defineConfig({
     emptyOutDir: true,
     target: "es2022",
     chunkSizeWarningLimit: 2000,
-    rollupOptions: { input: { index: resolve(__dirname, "index.html"), compare: resolve(__dirname, "compare.html") } },
+    rollupOptions: { input: { index: resolve(__dirname, "index.html"), compare: resolve(__dirname, "compare.html"), view: resolve(__dirname, "view.html") } },
   },
 });

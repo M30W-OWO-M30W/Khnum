@@ -53,6 +53,13 @@ export function guessClipTable(clipNames: string[]): ClipTable {
   };
 }
 
+/** The table for a model: a known rig family when its clip names are present, otherwise a best guess. */
+export function clipTableFor(clipNames: string[]): ClipTable {
+  const has = new Set(clipNames);
+  if (KAYKIT_CLIPS.walk.some((name) => has.has(name))) return KAYKIT_CLIPS;
+  return guessClipTable(clipNames);
+}
+
 /** Candidate clip names for a pose, most preferred first. */
 export function candidates(table: ClipTable, pose: Pose, kind: AttackKind = "melee"): string[] {
   if (pose === "attack") return table.attack[kind].length ? table.attack[kind] : table.attack.melee;

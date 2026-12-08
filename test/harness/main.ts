@@ -4,7 +4,6 @@
  * Open normally to watch in real time, or with ?manual for stepped, repeatable runs (see check.mjs).
  */
 import { EventStream, type GameEvent, type Outcome, type AttackKind } from "../../src/core/events";
-import { KAYKIT_CLIPS } from "../../src/figures/clips";
 import { Figure } from "../../src/figures/figure";
 import { FigureLibrary } from "../../src/figures/library";
 import { FigureSheet } from "../../src/figures/sheet";
@@ -81,10 +80,10 @@ const CAST: { id: string; name: string; model: string; parts: Record<string, boo
   { id: "wizard", name: "Wizard", model: "Mage", parts: off("Spellbook", "Spellbook_open", "1H_Wand"), at: [1, 6], face: Math.PI / 2, hp: 14 },
   { id: "kressle", name: "Kressle", model: "Barbarian", parts: off("2H_Axe", "Barbarian_Round_Shield", "Mug", "Barbarian_Hat"), at: [10, 4], face: -Math.PI / 2, hp: 20 },
   { id: "happs", name: "Happs Bydon", model: "Rogue", parts: off("Knife", "Knife_Offhand", "1H_Crossbow", "Throwable"), at: [12, 2], face: -Math.PI / 2, hp: 15 },
-  { id: "bandit1", name: "Thorn River Bandit", model: "Rogue_Hooded", parts: off("Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Throwable"), at: [7, 4], face: -Math.PI / 2, hp: 8 },
-  { id: "bandit2", name: "Thorn River Bandit", model: "Rogue_Hooded", parts: off("Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Throwable"), at: [8, 6], face: -Math.PI / 2, hp: 8 },
-  { id: "bandit3", name: "Thorn River Bandit", model: "Rogue_Hooded", parts: off("Knife_Offhand", "Knife", "2H_Crossbow", "Throwable"), at: [11, 6], face: -Math.PI / 2, hp: 8 },
-  { id: "bandit4", name: "Thorn River Bandit", model: "Rogue_Hooded", parts: off("Knife_Offhand", "1H_Crossbow", "2H_Crossbow", "Throwable"), at: [9, 2], face: -Math.PI / 2, hp: 8 },
+  { id: "bandit1", name: "Thorn River Bandit", model: "Bandit.table", parts: {}, at: [7, 4], face: -Math.PI / 2, hp: 8 },
+  { id: "bandit2", name: "Thorn River Bandit", model: "Bandit.table", parts: {}, at: [8, 6], face: -Math.PI / 2, hp: 8 },
+  { id: "bandit3", name: "Thorn River Bandit", model: "Bandit.table", parts: {}, at: [11, 6], face: -Math.PI / 2, hp: 8 },
+  { id: "bandit4", name: "Thorn River Bandit", model: "Bandit.table", parts: {}, at: [9, 2], face: -Math.PI / 2, hp: 8 },
   { id: "skeleton1", name: "Skeletal Guard", model: "Skeleton_Warrior", parts: {}, at: [12, 5], face: -Math.PI / 2, hp: 12 },
   { id: "skeleton2", name: "Skeletal Mage", model: "Skeleton_Mage", parts: {}, at: [13, 7], face: -Math.PI / 2, hp: 10 },
 ];
@@ -94,7 +93,8 @@ const centre = (sx: number, sy: number) => ({ x: (sx + 0.5) * GRID, y: (sy + 0.5
 async function build(): Promise<void> {
   const templates = await Promise.all(CAST.map((c) => library.load(`./models/${c.model}.glb`)));
   CAST.forEach((c, i) => {
-    const figure = new Figure(c.id, templates[i], { clipTable: KAYKIT_CLIPS, parts: c.parts, seed: i * 7 });
+    // KayKit stand-ins need their clip names spelled out; our own figures name their clips so the engine finds them.
+    const figure = new Figure(c.id, templates[i], { parts: c.parts, seed: i * 7 });
     figure.snapFacing(c.face);
     if (!sheet.add(figure)) throw new Error("sheet full");
     const r = sheet.rect(figure);

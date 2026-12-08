@@ -9,7 +9,6 @@
  */
 import { FLAGS, MODULE_ID } from "../core/constants";
 import type { EventStream, GameEvent } from "../core/events";
-import { KAYKIT_CLIPS } from "../figures/clips";
 import { Figure } from "../figures/figure";
 import { FigureLibrary } from "../figures/library";
 import { FigureSheet } from "../figures/sheet";
@@ -63,7 +62,6 @@ export class TokenBinding {
       const template = await this.library.load(url);
       if (token.destroyed) return;
       const figure = new Figure(id, template, {
-        clipTable: KAYKIT_CLIPS,
         parts: token.document.getFlag(MODULE_ID, FLAGS.parts) ?? undefined,
         seed: hash(id),
       });
