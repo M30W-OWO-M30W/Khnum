@@ -65,7 +65,7 @@ void main() {
 const BAKE_FRAGMENT = `
 uniform sampler2D paint; uniform sampler2D mask; uniform sampler2D depthMap;
 uniform mat4 cameraMatrix; uniform vec3 toCamera; uniform float edge; uniform float depthPerUnit; uniform float span;
-uniform float facingFrom; uniform float facingTo; uniform vec3 window;
+uniform float facingFrom; uniform float facingTo; uniform vec4 window;
 varying vec3 vWorld; varying vec3 vNormal;
 void main() {
   vec4 clip = cameraMatrix * vec4(vWorld, 1.0);
@@ -85,8 +85,8 @@ void main() {
   // The weight follows how squarely the camera saw the surface, all the way up: where two cameras
   // overlap, the merge can then tell which had the better view and take that one's paint, not a mix.
   float weight = seen * frame * facing * smoothstep(facingFrom, facingTo, facing) * texture2D(mask, st).r;
-  // An optional round window: only this part of the picture is used, fading out towards its rim.
-  if (window.z > 0.0) weight *= 1.0 - smoothstep(0.7 * window.z, window.z, distance(st, window.xy));
+  // An optional oval window: only this part of the picture is used, fading out towards its rim.
+  if (window.z > 0.0) weight *= 1.0 - smoothstep(0.8, 1.0, length((st - window.xy) / window.zw));
   gl_FragColor = vec4(texture2D(paint, st).rgb, weight);
 }`;
 
@@ -259,8 +259,8 @@ async function bake(
   paintUrl: string,
   maskUrl: string,
   size: number,
-  /** `window` is [x, y, radius] in fractions of the picture, measured from its top left: use only that circle. */
-  options: { facingFrom?: number; facingTo?: number; edgePx?: number; window?: [number, number, number] } = {},
+  /** `window` is [x, y, half width, half height] in fractions of the picture, measured from its top left: use only that oval. */
+  options: { facingFrom?: number; facingTo?: number; edgePx?: number; window?: [number, number, number, number] } = {},
 ) {
   const { camera, toCamera } = cameraFor(spec);
   const [paint, mask] = await Promise.all([pictureTexture(paintUrl), pictureTexture(maskUrl)]);
@@ -289,7 +289,7 @@ async function bake(
       span: { value: spec.span },
       facingFrom: { value: options.facingFrom ?? 0.15 },
       facingTo: { value: options.facingTo ?? 0.4 },
-      window: { value: options.window ? new THREE.Vector3(options.window[0], 1 - options.window[1], options.window[2]) : new THREE.Vector3(0, 0, 0) },
+      window: { value: options.window ? new THREE.Vector4(options.window[0], 1 - options.window[1], options.window[2], options.window[3]) : new THREE.Vector4(0, 0, 0, 0) },
     },
   });
   const target = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false });

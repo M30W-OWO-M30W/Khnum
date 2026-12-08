@@ -35,6 +35,10 @@ Do the views one at a time, each drawn from the model **as painted so far** (`vi
 `out.glb`), but always `bake` and `merge` against the **original** model. Each repaint then starts
 from what the earlier ones decided, which is what keeps a face the same face from every side.
 
+Order matters. Finish the front of the face first, both passes of it, and only then do the sides of
+the head. Side views painted against a face that later changes will not agree with it, and the
+disagreement shows as seams across the nose and eyes.
+
 `views.json` is a list of cameras. The figure stands on the ground, centred, one unit tall:
 
 ```json
@@ -42,7 +46,14 @@ from what the earlier ones decided, which is what keeps a face the same face fro
 ```
 
 `yaw` 0 is the front and 90 the figure's left; `pitch` is degrees above the horizon; `span` is the
-picture's height in figure heights. Close-ups get a higher `priority` so they win over whole-body views.
+picture's height in figure heights. More fields:
+
+- `priority` (default 1) - close-ups get more, so they win over whole-body views. Each texel takes
+  its paint from whichever camera has the highest priority times how squarely it saw the texel; a
+  priority several times its neighbours' makes one camera own everything it can see.
+- `replaces` - names an earlier view over the same camera that this one takes the place of.
+- `bake.window` - `[x, y, half width, half height]` in fractions of the picture from its top left:
+  use only that oval of the repaint. For a pass that got the face right and redrew the collar.
 
 Needs: Node with Playwright and Chromium, and `pip install numpy scipy pillow "rembg[cpu]"`.
 
@@ -66,6 +77,8 @@ the front to tidy what the first left.
   or within a few pixels of something nearer.
 - `fit.py` - compares the repaint with the view it came from. Paint is dropped outside the figure and
   around any place where one part passes in front of another and the repaint has moved that edge.
+  A repaint whose outline or broad colours no longer match the view is rejected whole: shown the
+  blurry back of a head, the image model once painted on a leather strap and a waistcoat.
 - `merge.py` - blends the layers, each texel leaning hard towards the camera that saw it best. Texels
   no camera could paint take the same change of colour as nearby texels that used to look like them.
   Colours are then spread past the edge of every texture patch so no seams show.
