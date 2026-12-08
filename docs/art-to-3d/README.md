@@ -68,31 +68,41 @@ touched.
 | `repaint-in-game-light.jpg` | The review sheet: the first generated model, the one regenerated at the highest settings, and that one repainted with a matt finish. |
 | `repaint-wording.jpg` | One view, repainted on two wordings: "repaint" redraws the clothes, "restore" keeps every shape. |
 | `repaint-checks.jpg` | What the checking step keeps and throws away, and a repaint it rejected whole. |
+| `repaint-face-angles.jpg` | The face from five angles: bare sculpt, the generator's colours, repainted. |
+| `repaint-mismatch.jpg` | The bare sculpt next to what the image model painted for the same camera, and one laid over the other. |
 
 What the test showed:
 
-- It works. The face went from a smear with red sockets to a weathered face with real eyes, the
-  hair from purple to brown, the cloth from streaks to weave and folds, all on the same sculpt.
-- Wording decides most of it. Asked to repaint, the image model redraws; asked to restore, it keeps
-  shapes where they are (outlines agreed 96 to 100%).
-- Views have to be done one after another, each drawn from the model as painted so far, with the
-  front of the face finished first. Each spot on the model must take its paint from one camera;
-  averaging two repaints gives ghosted eyes.
+- From straight ahead and at a distance the figure looks far better: a weathered face with real
+  eyes instead of a smear with red sockets, brown hair instead of purple, cloth with weave and
+  folds instead of streaks.
+- Close up and from any other angle the face fails. Features are doubled: a second eye beside the
+  first, face paint on the strands of hair that hang in front of the face, bands of painted hair
+  down the cheeks. `repaint-face-angles.jpg`.
+- The cause is the paint, not how it is laid on. `repaint-mismatch.jpg` shows it: the sculpt is a
+  stylised head with eye slits, a heavy drooping moustache and a curtain of strands over one
+  cheek; the image model painted a photograph-like man with open eyes, a short moustache and a
+  goatee, no strands, and a larger hat. From the side it painted a different man again. The image
+  model sees only a picture and a written request. It has no knowledge of the shape, so nothing
+  makes it paint the same face twice, or put a painted moustache on the sculpted one.
+- Stricter rules for laying the paint on were tried afterwards (the front camera owns the whole
+  face; nothing is painted on thin hanging parts). They move the faults around and do not remove
+  them.
+- Wording still matters: asked to repaint, the image model redraws; asked to restore, it keeps
+  outlines (they agreed 96 to 100%). Outlines agreeing is not features agreeing.
 - Shown something blurry with little in it (the back of the head), the image model invents: a
   leather strap, a waistcoat. Such repaints are now rejected automatically.
-- The result here uses 8 views; getting them took about a dozen repaints, counting the ones
-  thrown away. Each took about 85 seconds on the hosted demo, and a day's allowance on a Hugging
-  Face PRO account ran out after those plus two model generations.
+- The result uses 8 views; getting them took about a dozen repaints, counting the ones thrown
+  away. Each took about 85 seconds on the hosted demo, and a day's allowance on a Hugging Face PRO
+  account ran out after those plus two model generations.
 
-Flaws still in the result:
+Other flaws in the result:
 
-- Dark streaks down the figure's right cheek. The sculpt has thin strands of hair hanging over the
-  face, and the paint follows them.
-- Faint seams where two cameras meet, on the cheeks and the shirt.
 - The top of the hat is blotchy from above, and the back of the head is painted only from the
-  whole-body view. The close views of both were rejected or never made before the allowance ran out.
+  whole-body view.
 - Light and shadow painted by the image model are baked into the colours.
 - The face is still held to about 250 texels across by the generator's texture layout.
+- The sculpt's own face is crude, because the generator saw a face about 70 pixels wide.
 - The model is as generated: 380,000 triangles, 19 MB, no skeleton.
 
 What to change when this runs on our own machine:

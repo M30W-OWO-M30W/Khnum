@@ -10,7 +10,8 @@ An image model asked to repaint a picture mostly keeps things where they were, b
 draw a hat a little larger or thin out the hair. So paint is dropped
   - outside the figure, in either picture;
   - around any edge where one part of the model passes in front of a differently coloured part and
-    the repaint has no edge to match, because there the repaint has moved the boundary.
+    the repaint has no edge to match, because there the repaint has moved the boundary;
+  - on and beside thin parts that hang in front of something else, such as strands of hair over a face.
 Colour boundaries with no step in depth (a strap lying on a shirt) are not checked: an old, smeared
 paint job is full of false ones, and cleaning those away is the point of the repaint.
 
@@ -30,6 +31,7 @@ AGREE = 0.90  # the two outlines must overlap at least this much
 DRIFT = 0.20  # most the broad colours may differ, on average (0 to about 1)
 DEPTH_RANGE = 3.0  # figure heights between the camera's near and far limits; matches the repaint page
 STEP = 0.012  # a jump in distance, in figure heights, that counts as one part passing in front of another
+THIN = 9  # px in a 1024 px picture: a part narrower than twice this, in front of another, is "thin"
 
 
 def edges(image):
@@ -90,6 +92,14 @@ def main():
         moved &= np.isin(labels, 1 + np.flatnonzero(sizes >= 10 * px))
     untrusted = ndimage.binary_dilation(moved, disc(round(14 * px)))
 
+    # Thin parts that hang in front of something else: a strand of hair across a cheek. A repaint almost
+    # never keeps them where they were, so the paint meant for the cheek lands on the strand as well, and
+    # from any other angle the model shows two faces, one behind the other. Nothing is painted on them
+    # or right beside them; they are coloured later from the surface around them.
+    behind = ndimage.grey_closing(np.where(figure, depth, depth.max()), footprint=disc(round(THIN * px)))
+    thin = figure & (behind - depth > STEP)
+    untrusted |= ndimage.binary_dilation(thin, disc(round(4 * px)))
+
     usable = ndimage.binary_erosion(figure & shown, disc(round(3 * px))) & ~untrusted
     soft = np.clip((ndimage.gaussian_filter(usable.astype(np.float32), 3 * px) - 0.5) * 2, 0, 1)
 
@@ -109,7 +119,7 @@ def main():
     sheet.save(f"{folder}/{name}.fit.jpg", quality=88)
 
     print(f"{name}: outlines agree {both:.0%}; colours strayed {strayed:.2f}; paint kept on "
-          f"{(figure & (soft >= 0.5)).sum() / max(1, figure.sum()):.0%} of the figure; {moved.sum()} px of boundary moved")
+          f"{(figure & (soft >= 0.5)).sum() / max(1, figure.sum()):.0%} of the figure; {moved.sum()} px of boundary moved; {thin.sum()} px of thin parts")
     if rejected:
         print(f"{name}: REJECTED, the repaint strays too far from the view (limits: outlines {AGREE:.0%}, colours {DRIFT:.2f})")
         sys.exit(3)

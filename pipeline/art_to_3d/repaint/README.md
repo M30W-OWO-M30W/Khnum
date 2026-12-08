@@ -103,6 +103,8 @@ The requests that worked on Qwen-Image-Edit (`../redraw_demo.py`), for the test 
   or within a few pixels of something nearer.
 - `fit.py` - compares the repaint with the view it came from. Paint is dropped outside the figure and
   around any place where one part passes in front of another and the repaint has moved that edge.
+  Nothing is painted on or beside thin parts that hang in front of something else (strands of hair
+  over a face): the repaint never keeps them in place, and the paint meant for the cheek lands on them.
   A repaint whose outline or broad colours no longer match the view is rejected whole: shown the
   blurry back of a head, the image model once painted on a leather strap and a waistcoat.
 - `merge.py` - blends the layers, each texel leaning hard towards the camera that saw it best. Texels
@@ -111,6 +113,10 @@ The requests that worked on Qwen-Image-Edit (`../redraw_demo.py`), for the test 
 
 ## Known limits
 
+- **Faces do not survive this yet.** The image model paints a different face in every view, and
+  paints over the sculpt's shapes instead of onto them, so from the side the features are doubled.
+  See `docs/art-to-3d/repaint-mismatch.jpg` and `repaint-face-angles.jpg`. No rule for laying the
+  paint on fixes that; the painter has to be one that is given the shape.
 - The image model is steered only by words. It usually keeps shapes in place when asked to restore,
   but nothing forces it to. A painter that is given the sculpt's depth as well as the picture would
   be held to the shapes; that is the one to use when this runs on our own machine.
