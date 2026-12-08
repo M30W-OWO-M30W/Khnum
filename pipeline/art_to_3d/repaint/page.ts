@@ -65,7 +65,7 @@ void main() {
 const BAKE_FRAGMENT = `
 uniform sampler2D paint; uniform sampler2D mask; uniform sampler2D depthMap;
 uniform mat4 cameraMatrix; uniform vec3 toCamera; uniform float edge; uniform float depthPerUnit; uniform float span;
-uniform float facingFrom; uniform float facingTo;
+uniform float facingFrom; uniform float facingTo; uniform vec3 window;
 varying vec3 vWorld; varying vec3 vNormal;
 void main() {
   vec4 clip = cameraMatrix * vec4(vWorld, 1.0);
@@ -85,6 +85,8 @@ void main() {
   // The weight follows how squarely the camera saw the surface, all the way up: where two cameras
   // overlap, the merge can then tell which had the better view and take that one's paint, not a mix.
   float weight = seen * frame * facing * smoothstep(facingFrom, facingTo, facing) * texture2D(mask, st).r;
+  // An optional round window: only this part of the picture is used, fading out towards its rim.
+  if (window.z > 0.0) weight *= 1.0 - smoothstep(0.7 * window.z, window.z, distance(st, window.xy));
   gl_FragColor = vec4(texture2D(paint, st).rgb, weight);
 }`;
 
@@ -252,7 +254,14 @@ function pictureTexture(url: string) {
  * Lays one repainted picture onto the texture. Returns the paint in the texture's layout and, per texel,
  * how far to trust it: most where the camera saw the surface square-on, not at all where it was hidden or edge-on.
  */
-async function bake(spec: ViewSpec, paintUrl: string, maskUrl: string, size: number, options: { facingFrom?: number; facingTo?: number; edgePx?: number } = {}) {
+async function bake(
+  spec: ViewSpec,
+  paintUrl: string,
+  maskUrl: string,
+  size: number,
+  /** `window` is [x, y, radius] in fractions of the picture, measured from its top left: use only that circle. */
+  options: { facingFrom?: number; facingTo?: number; edgePx?: number; window?: [number, number, number] } = {},
+) {
   const { camera, toCamera } = cameraFor(spec);
   const [paint, mask] = await Promise.all([pictureTexture(paintUrl), pictureTexture(maskUrl)]);
 
@@ -280,6 +289,7 @@ async function bake(spec: ViewSpec, paintUrl: string, maskUrl: string, size: num
       span: { value: spec.span },
       facingFrom: { value: options.facingFrom ?? 0.15 },
       facingTo: { value: options.facingTo ?? 0.4 },
+      window: { value: options.window ? new THREE.Vector3(options.window[0], 1 - options.window[1], options.window[2]) : new THREE.Vector3(0, 0, 0) },
     },
   });
   const target = new THREE.WebGLRenderTarget(size, size, { depthBuffer: false });
