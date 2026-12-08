@@ -4,7 +4,8 @@
 
 <dir> holds what `repaint.mjs bake` wrote: a layer and a weight picture per view, coverage.png, and the
 position pictures. Each view in views.json may carry "priority" (default 1): close-up views get more,
-and 0 leaves a view out (a first pass that a later pass over the same camera has replaced).
+and 0 leaves a view out. A view with "replaces": "<other view>" takes that view's place once it has
+been laid on: a second, tidier pass over the same camera.
 
 Three things happen, in the texture's own layout:
   1. Where cameras painted the surface, the layers are blended, each texel leaning hard towards the
@@ -18,6 +19,7 @@ With `matte` the model's shine map is dropped for an even, matt finish, like a p
 """
 import io
 import json
+import os
 import struct
 import sys
 
@@ -103,8 +105,11 @@ def main():
     pull = np.zeros(orig.shape[:2], np.float32)
     best = np.zeros(orig.shape[:2], np.float32)
     used = []
-    for view in json.load(open(views_path)):
-        if view.get("priority", 1.0) <= 0:  # a pass that later passes have replaced
+    views = json.load(open(views_path))
+    # A later pass over the same camera takes the place of the earlier one, once it has been laid on.
+    replaced = {view["replaces"] for view in views if "replaces" in view and os.path.exists(f"{folder}/{view['name']}.layer.png")}
+    for view in views:
+        if view["name"] in replaced or view.get("priority", 1.0) <= 0:
             continue
         try:
             layer = picture(f"{folder}/{view['name']}.layer.png", "RGB", size)
