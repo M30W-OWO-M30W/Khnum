@@ -37,11 +37,21 @@ export class FigureLibrary {
           }
           if ((node as THREE.Bone).isBone) bones++;
         });
+        let scene: THREE.Object3D = gltf.scene;
+        let height = box.max.y - Math.min(0, box.min.y);
+        if (bones === 0) {
+          // A model with no skeleton (straight from a sculpting or generating tool) can sit anywhere
+          // in its file: stand it on the ground, centred, so it is framed like a rigged figure.
+          const centre = box.getCenter(new THREE.Vector3());
+          gltf.scene.position.sub(new THREE.Vector3(centre.x, box.min.y, centre.z));
+          scene = new THREE.Group().add(gltf.scene);
+          height = box.max.y - box.min.y;
+        }
         return {
           url,
-          scene: gltf.scene,
+          scene,
           clips: new Map(gltf.animations.map((clip) => [clip.name, clip])),
-          height: Math.max(0.001, box.max.y - Math.min(0, box.min.y)),
+          height: Math.max(0.001, height),
           triangles: Math.round(triangles),
           bones,
           heightSquares,
