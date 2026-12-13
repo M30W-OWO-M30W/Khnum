@@ -7,3 +7,6 @@ test/harness/public/pixi.min.js
 __pycache__/
 *.pyc
 pipeline/out/
+
+/encounter/
+/khnum-frames/

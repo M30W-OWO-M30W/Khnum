@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>The Sunken Bell · Khnum</title>
+    <!--css-->
+  </head>
+  <body>
+    <canvas
+      id="world"
+      aria-label="Monastery battlemap. Use the arrow keys and Enter to select squares."
+      tabindex="0"
+    ></canvas>
+    <div id="shade"></div>
+    <div id="markers"></div>
+    <header>
+      <div class="mark">
+        <svg viewBox="0 0 64 80" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M32 2 58 37 32 78 6 37Z M32 9 52 37 32 70 12 37Z M32 0V20 M32 60V80 M0 37H17 M47 37H64" />
+          <path
+            fill="currentColor"
+            stroke="none"
+            d="M29 22h6v4q9 2 9 14l3 7H17l3-7q0-12 9-14ZM19 49h26v2H19Z"
+          />
+          <circle cx="32" cy="54" r="2.5" fill="currentColor" />
+        </svg>
+      </div>
+      <div>
+        <div id="eyebrow" class="caps">Khnum &nbsp; / &nbsp; Encounter I</div>
+        <h1>The Sunken Bell</h1>
+        <div id="objective"></div>
+      </div>
+    </header>
+    <nav id="tools" aria-label="Camera and settings">
+      <button id="orbit-left" title="Rotate left (Q)" aria-label="Rotate left">
+        <svg viewBox="0 0 24 24"><path d="M9 3 4 8l5 5 M5 8h10a6 6 0 0 1 0 12h-4" /></svg>
+      </button>
+      <button id="home" title="Reset view (C)" aria-label="Reset view">
+        <svg viewBox="0 0 24 24">
+          <path d="M8 3H3v5M3 16v5h5M16 21h5v-5M21 8V3h-5" />
+          <circle cx="12" cy="12" r="4" />
+        </svg>
+      </button>
+      <button id="orbit-right" title="Rotate right (E)" aria-label="Rotate right">
+        <svg viewBox="0 0 24 24"><path d="m15 3 5 5-5 5M19 8H9a6 6 0 0 0 0 12h4" /></svg>
+      </button>
+      <select id="quality" title="Rendering quality" aria-label="Rendering quality">
+        <option value="auto">Auto</option>
+        <option value="high">High</option>
+        <option value="low">Low</option>
+        <option value="table">Table</option>
+      </select>
+      <button id="restart" title="Restart encounter" aria-label="Restart encounter">
+        <svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7 M3 4v7h7" /></svg>
+      </button>
+      <button id="help" title="How to play (?)" aria-label="How to play">?</button>
+    </nav>
+    <div id="hud">
+      <div id="party" aria-label="Your party"></div>
+      <div id="controls">
+        <button id="inspect">
+          <svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6 M10 7v6M7 10h6" />
+          </svg>
+          Miniatures
+        </button>
+        <button id="heal" title="Recover up to 6 health. One action, once per hero.">
+          <svg viewBox="0 0 24 24"><path d="M9 3h6m-5 0v6c-9 5-6 12 2 12s11-7 2-12V3M6 14h12" /></svg> Heal
+        </button>
+      </div>
+      <div id="status" aria-live="polite"></div>
+      <div id="turn">
+        <span class="caps" id="round"></span><button id="end-turn">End turn <span>›</span></button>
+      </div>
+    </div>
+    <div id="gallery" hidden>
+      <section>
+        <span class="caps" id="folio"></span>
+        <h2 id="role-name"></h2>
+        <h3 id="mini-name"></h3>
+        <p id="story"></p>
+        <div class="row">
+          <button id="prev" aria-label="Previous miniature">‹</button
+          ><button id="play-clip">Show action</button><button id="next" aria-label="Next miniature">›</button>
+        </div>
+        <div class="hint">Drag to turn &nbsp; · &nbsp; Scroll to zoom</div>
+        <button id="back">Return to encounter</button>
+      </section>
+    </div>
+    <div id="loading">
+      <div class="caps">Khnum</div>
+      <h2>The Sunken Bell</h2>
+      <p id="progress">Lighting the chapel…</p>
+    </div>
+    <section class="cover" id="recovery" hidden>
+      <h2>Renderer paused</h2>
+      <p id="failure"></p>
+      <button id="restore">Restore view</button>
+    </section>
+    <section class="cover" id="ending" hidden>
+      <div class="caps" id="result"></div>
+      <h2 id="ending-title"></h2>
+      <p id="ending-text"></p>
+      <button id="again">Play again</button>
+    </section>
+    <dialog id="manual">
+      <div class="caps">Field guide</div>
+      <h2>The Sunken Bell</h2>
+      <article id="solo-guide">
+        <p>
+          Reach the gold seal with either hero to open the portcullis. Defeat the Warden before both heroes
+          fall.
+        </p>
+        <p>
+          Each hero has <b>three actions per round</b>. Select a hero, then a glowing square to move up to
+          three steps. Select an enemy in reach to strike. Each move, strike or heal costs one action.
+        </p>
+        <p>
+          <b>Alden</b> deals 3 damage up close. <b>Iria</b> deals 2 up to four squares away with a clear shot.
+          Each hero carries one flask that restores up to 6 health.
+        </p>
+        <p>
+          The sentinels pursue you when your turn ends. The Warden awakens only after you stand on the seal.
+        </p>
+      </article>
+      <p id="live-guide" hidden>
+        This view follows the active Foundry scene. Select a friendly figure to focus it. Close the view for
+        movement, doors and PF2e rolls.
+      </p>
+      <p>
+        Drag to orbit, right-drag to pan and scroll or pinch to zoom. Table uses pre-rendered poses. Rotating
+        returns to 3D. Press Q or E to turn, C to recenter. Use arrow keys and Enter to select a square. Press
+        I for the miniature gallery.
+      </p>
+      <button id="dismiss">Back to the chapel</button>
+    </dialog>
+    <!--app-->
+  </body>
+</html>

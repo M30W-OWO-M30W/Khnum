@@ -92,6 +92,7 @@ describe("Native PF2e encounter", () => {
     expect(isSunkenBellScene({ ...scene, id: "copy" })).toBe(false);
     for (const unit of start().units) {
       const t = scene.tokens.find((doc: any) => marker(doc).key === unit.id);
+      expect(t.flags.khnum.model).toBe(`modules/khnum/encounter/${unit.role}.glb`);
       expect(t).toMatchObject({ name: unit.name, x: unit.x*200, y: unit.z*200, level: scene.initialLevel,
         texture: { src: `modules/khnum/encounter/${unit.role}.webp` }, sight: { enabled: unit.team === "party" } });
       expect(w.actors.get(t.actorId)).toMatchObject({ ownership: {default: 0},
