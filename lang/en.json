@@ -1,6 +1,14 @@
 {
-  "KHNUM.Settings.Enabled.Name": "Show animated figures",
-  "KHNUM.Settings.Enabled.Hint": "Per player. When off, tokens show their normal 2D image.",
+  "KHNUM.Settings.Enabled.Name": "Show animated miniatures",
+  "KHNUM.Settings.Enabled.Hint": "Replaces eligible token images on this computer. Switch off to restore ordinary tokens. The Sunken Bell remains available.",
   "KHNUM.Settings.IdleRate.Name": "Idle redraws per second",
-  "KHNUM.Settings.IdleRate.Hint": "How often resting figures are redrawn. Lower is lighter on slow machines."
+  "KHNUM.Settings.IdleRate.Hint": "Lower the rate to save resources on quiet turns.",
+  "KHNUM.Settings.Quality.Name": "Miniature quality",
+  "KHNUM.Settings.Quality.Hint": "Sets the maximum number and resolution of live figures on this computer. Overflow keeps its ordinary token image.",
+  "KHNUM.Settings.Economy": "Light · 16 figures at 128 pixels",
+  "KHNUM.Settings.Balanced": "Balanced · 36 figures at 192 pixels",
+  "KHNUM.Settings.High": "High · 64 figures at 256 pixels",
+  "KHNUM.Tools.Play": "Play The Sunken Bell · standalone",
+  "KHNUM.Tools.Live": "View The Sunken Bell · live scene",
+  "KHNUM.Tools.Install": "Install the Sunken Bell scene"
 }
