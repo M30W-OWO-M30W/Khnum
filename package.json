@@ -15,9 +15,13 @@
     "encounter:build": "node scripts/encounter.mjs",
     "encounter:assets": "node scripts/encounter-assets.cjs",
     "encounter:check": "node test/encounter/check.cjs",
-    "release": "npm run typecheck && npm test && npm run build && npm run encounter:models && npm run encounter:bake && npm run encounter:build && npm run encounter:assets && npm run encounter:build",
+    "release": "npm run typecheck && npm test && npm run build && npm run encounter:models && npm run encounter:bake && npm run encounter:build && npm run encounter:assets && npm run encounter:build && npm run package",
     "encounter:bake": "node scripts/bake-board.cjs && node scripts/bake-table.cjs",
-    "encounter:models": "node scripts/export-miniatures.cjs"
+    "encounter:models": "node scripts/export-miniatures.cjs",
+    "package": "node scripts/package.mjs",
+    "encounter:lineup": "node scripts/model-lineup.cjs",
+    "foundry:check": "node test/foundry/smoke.cjs",
+    "device-check": "node scripts/device-check.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"

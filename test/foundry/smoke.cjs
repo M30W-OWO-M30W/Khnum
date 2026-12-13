@@ -1,6 +1,6 @@
 /**
  * Chromium + real PixiJS v7/Three.js, a mock Foundry v14 hook host, and the
- * actual table GLB. Run from the package root with Playwright installed:
+ * actual table GLB (the Warden in full mode). Run from the package root with Playwright installed:
  *     node test/foundry/smoke.cjs
  * KHNUM_BROWSER overrides the Chromium path. KHNUM_FULL_IFRAME=1 serves
  * encounter/index.html after npm run encounter:build instead of a dummy frame.
@@ -24,7 +24,7 @@ const {chromium}=req("playwright"),{build}=req("esbuild"),fs=require("node:fs")
       const u=new URL(route.request().url())
       if (u.origin !== 'http://probe.test') return route.abort()
       loads.push(u.pathname+u.search); console.log("opening",u.pathname+u.search)
-      if(u.pathname==="/vtt/x.glb")return route.fulfill({body:fs.readFileSync("assets/figures/Bandit.table.glb"),contentType:"model/gltf-binary"})
+      if(u.pathname==="/vtt/x.glb")return route.fulfill({body:fs.readFileSync(full?"encounter/warden.glb":"assets/figures/Bandit.table.glb"),contentType:"model/gltf-binary"})
       if (u.pathname.endsWith("index.html")&&full)return route.fulfill({body:fs.readFileSync("encounter/index.html"),contentType:"text/html"})
       return route.fulfill({body:"<!doctype html><body><button id='stop'>Foundry</button></body>",contentType:"text/html"})
     })
