@@ -1,22 +1,48 @@
-# Khnum (working name)
+# Khnum • The Sunken Bell
 
-Animated 3D figures drawn into Foundry VTT's own 2D canvas. Foundry keeps doing lighting, fog,
-vision and clicks; a bound token simply shows a live picture of its character instead of a still image.
+An original, playable miniature encounter in a flooded chapel. Two heroes must open the seal and defeat the Warden. There are five figures, four unique animated models and a nine-by-seven board. The armor, cloth, masonry and stained glass are generated from the project's own geometry and materials. Each figure uses the existing Bandit skeleton and six motion clips.
 
-The id `khnum` is a placeholder. It names the folder and the flag namespace, so rename it
-(`src/core/constants.ts`, `module.json`) before anything is released.
+![Four exported figures rendered from their GLBs](docs/preview/sunken-bell.jpg)
 
-## Status
+## Play
 
-| Part | State |
-|---|---|
-| Figure sheet, figures, pose logic (`src/figures`) | Working; exercised by the harness |
-| Figure pipeline (`pipeline/`) | Working; one test figure built with it (the Thorn River Bandit) |
-| PF2e reader (`src/systems/pf2e.ts`) | Unit tested against hand-built messages; needs recorded ones from a live world |
-| Foundry connection (`src/foundry`, `src/module.ts`) | Written against v14's interfaces; **never run inside Foundry** |
-| Speed on a real graphics card | Not measured |
+Open **The-Sunken-Bell.html** in a desktop browser with WebGL 2. Everything needed for the encounter is inside that one file. No server, accounts or hosted model calls are required. Select a hero and click a highlighted stone to move. Click an enemy in reach to strike. Each action costs one of the three diamonds. Stop on the center seal to open the gate. Select **Miniatures** or press **I** to inspect the models. Drag to turn, scroll to zoom and use **Show action** to preview a clip.
 
-## Commands
+In the main view, drag to orbit, right-drag to pan, scroll or pinch to zoom and press **C** to recenter. Arrow keys and Enter select tiles. **Auto** starts on a fixed view for recognized software adapters. **High** and **Low** use live 3D. **Table** uses 128 pre-rendered poses and directions from the same assets at a fixed angle. Rotating from Table switches back to live 3D. The gallery always renders live models.
+
+## Foundry
+
+Target versions are Foundry 14.371 and Pathfinder 2e 8.7.2. Extract **Khnum-Foundry.zip** into the Foundry user data folder under `Data/modules` so the manifest is `Data/modules/khnum/module.json`. Restart Foundry, enable Khnum in a test world and open the Token controls.
+
+- **Bell** opens the standalone encounter. Its custom rules and party state stay local to the viewer.
+- **Map pin** offers the GM an installer for an inactive native scene using four NPC actors copied from the installed PF2e system. Use native movement, rolls, combat and door controls here. Each token has its own model assignment and a static fallback.
+- **Cube** opens a 3D projection of that installed scene. It mirrors the original cast, visible cells and gate. Select an owned figure, then return to the canvas for native actions. The projection does not submit moves or rolls.
+
+The full setup, ownership, sight and removal checks are in [the GM guide](src/encounter-foundry/README.md). The installer requires the specified PF2e packs. This release has automated Chromium and simulated Foundry tests. A licensed Foundry session, multiplayer visibility and physical GPU performance remain unverified.
+
+## Build from source
+
+Use Node 22 or newer. The release command creates the GLBs, reproduces the two floor views and 128-pose sheet, generates the native art, embeds the standalone assets and checks the ZIP. Generated files stay outside source control.
+
+```sh
+npm ci
+npx playwright install chromium
+npm run release
+npm run encounter:lineup
+npm run device-check
+```
+
+On a machine with Chromium already installed, set `KHNUM_BROWSER` to its executable path for the build scripts. The standard Playwright browser install is also needed by the legacy skirmish runner. A fast `npm run encounter:build` on a clean tree produces a 3D-only adventure without the optional baked Table assets. Re-run the release after changing a model or map to regenerate all views.
+
+- `release/The-Sunken-Bell.html` is the offline adventure.
+- `release/Khnum-Foundry.zip` is the module. The four GLBs are in `khnum/encounter/`.
+- `release/Khnum-Device-Check.html` is a separate local browser test. Start it in the foreground and use **Save results** to keep the JSON on your computer.
+
+See [measured performance and limits](docs/sunken-bell-tests.md) and [the test harness](test/encounter/README.md). The scene is hand-authored. Turning arbitrary portraits and battlemaps into equivalent scenes automatically is still research. The [art experiments](docs/art-to-3d/README.md) remain separate.
+
+## Original figure pipeline and skirmish harness
+
+These development commands exercise the original Bandit workflow. The Bandit close-up and the KayKit stand-ins are unnecessary for The Sunken Bell.
 
 ```bash
 npm install
@@ -97,14 +123,14 @@ from four camera angles. It needs `Soldier.glb` from the three.js examples copie
 
 ## Rules this code follows
 
-- Nothing cosmetic is written to the database. Poses, facing and movement are derived on each
+- The renderer never writes cosmetic animation state to the database. The GM installer creates new scene documents only after confirmation. Poses, facing and movement are derived on each
   player's machine from what Foundry already shows.
 - A token without a figure, a full sheet or a failed download keeps its normal 2D image.
 - When the PF2e reader is unsure, it emits nothing.
 
-## First run inside Foundry (v14 + PF2e)
+## Optional legacy Bandit smoke test (Foundry v14 + PF2e)
 
-1. `npm run build`, then place this folder (with `module.json`, `dist/`, `lang/`) in `Data/modules/khnum`.
+1. Install the release archive in a disposable world as described above.
 2. Keep `assets/figures/` in that folder too; it holds the bandit.
 3. Enable the module, then in the browser console:
    `game.settings.set("khnum", "fallbackModel", "modules/khnum/assets/figures/Bandit.table.glb")` and reload.

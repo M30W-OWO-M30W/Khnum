@@ -1,7 +1,7 @@
 {
   "name": "khnum",
   "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
   "type": "module",
   "description": "Animated 3D figures on Foundry VTT's own 2D canvas (working name).",
   "scripts": {
@@ -11,14 +11,28 @@
     "test": "vitest run",
     "harness:build": "vite build --config test/harness/vite.config.ts",
     "harness:check": "node test/harness/check.mjs",
-    "repaint:build": "vite build --config pipeline/art_to_3d/repaint/vite.config.ts"
+    "repaint:build": "vite build --config pipeline/art_to_3d/repaint/vite.config.ts",
+    "encounter:build": "node scripts/encounter.mjs",
+    "encounter:assets": "node scripts/encounter-assets.cjs",
+    "encounter:check": "node test/encounter/check.cjs",
+    "release": "npm run typecheck && npm test && npm run build && npm run encounter:models && npm run encounter:bake && npm run encounter:build && npm run encounter:assets && npm run encounter:build && npm run package",
+    "encounter:bake": "node scripts/bake-board.cjs && node scripts/bake-table.cjs",
+    "encounter:models": "node scripts/export-miniatures.cjs",
+    "package": "node scripts/package.mjs",
+    "encounter:lineup": "node scripts/model-lineup.cjs",
+    "foundry:check": "node test/foundry/smoke.cjs",
+    "device-check": "node scripts/device-check.mjs"
   },
   "dependencies": {
     "three": "^0.187.0"
   },
   "devDependencies": {
+    "@fontsource/cinzel": "^5.3.1",
+    "@fontsource/dm-sans": "^5.3.1",
     "@types/three": "^0.187.0",
+    "esbuild": "^0.25.12",
     "pixi.js": "^7.4.3",
+    "playwright": "1.62.1",
     "typescript": "^5.6.0",
     "vite": "^6.0.0",
     "vitest": "^3.0.0"

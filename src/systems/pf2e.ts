@@ -9,7 +9,9 @@ import type { AttackKind, GameEvent, Outcome } from "../core/events";
 
 /** The parts of a PF2e chat message this adapter reads. */
 export interface ChatMessageLike {
-  speaker?: { token?: string | null } | null;
+  visible?: boolean;
+  isContentVisible?: boolean;
+  speaker?: { scene?: string | null; token?: string | null } | null;
   flags?: {
     pf2e?: {
       context?: {
@@ -29,7 +31,7 @@ const OUTCOMES = new Set<string>(["criticalFailure", "failure", "success", "crit
 
 /** "Scene.abc.Token.xyz" -> "xyz". Plain ids pass through. */
 export function tokenIdFromUuid(uuid: string | null | undefined): string | undefined {
-  if (!uuid) return undefined;
+  if (!uuid || typeof uuid !== "string") return undefined;
   const parts = uuid.split(".");
   const at = parts.lastIndexOf("Token");
   if (at >= 0) return parts[at + 1] || undefined;
@@ -44,20 +46,28 @@ function attackKind(options: string[] = [], domains: string[] = []): AttackKind 
 }
 
 /** Events to show for a newly created chat message. */
-export function readChatMessage(message: ChatMessageLike): GameEvent[] {
+export function readChatMessage(message: ChatMessageLike, sceneId?: string): GameEvent[] {
+  if (message.visible === false || message.isContentVisible === false) return [];
+  if (sceneId && message.speaker?.scene !== sceneId) return [];
   const context = message.flags?.pf2e?.context;
-  if (!context?.type) return [];
+  if (!context?.type || context.isReroll) return [];
+  if (context.options != null && !Array.isArray(context.options)) return [];
+  if (context.domains != null && !Array.isArray(context.domains)) return [];
   const tokenId = context.token ?? message.speaker?.token ?? undefined;
-  if (!tokenId) return [];
+  if (!tokenId || typeof tokenId !== "string" || tokenId.includes(".")) return [];
+  if (message.speaker?.token && message.speaker.token !== tokenId) return [];
 
   if (context.type === "attack-roll") {
+    const target = context.target?.token;
+    const targetInScene = typeof target === "string" && (!sceneId || !target.includes(".") ||
+      target.startsWith("Scene." + sceneId + ".Token."));
     const outcome = context.outcome && OUTCOMES.has(context.outcome) ? (context.outcome as Outcome) : undefined;
     return [
       {
         type: "attacked",
         tokenId,
-        targetTokenId: tokenIdFromUuid(context.target?.token),
-        kind: attackKind(context.options, context.domains),
+        targetTokenId: targetInScene ? tokenIdFromUuid(target) : undefined,
+        kind: attackKind(context.options ?? [], context.domains ?? []),
         outcome,
       },
     ];
@@ -80,4 +90,15 @@ export function readHpChange(tokenId: string, damageTaken: number | undefined, h
     if (hpNow > 0 && wasDown) events.push({ type: "revived", tokenId });
   }
   return events;
+}
+
+/** No critical health hints when PF2e hides damage. Zero-max actors (e.g. eidolons)
+ * cannot be assumed dead. A down pose also covers dying or unconscious creatures.
+ * See foundryvtt/pf2e pf2e-8.7.2, actor/base.ts and actor/creature/document.ts. */
+export function readDownState(actor: any, defeated = false): boolean | undefined {
+  if (!actor) return undefined;
+  if (defeated || actor.isDead || actor.hasCondition?.("dying", "unconscious")) return true;
+  const hp = actor.system?.attributes?.hp;
+  if (!Number.isFinite(hp?.value) || hp.max === 0) return undefined;
+  return hp.value <= 0;
 }

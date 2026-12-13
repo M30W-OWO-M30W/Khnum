@@ -78,3 +78,24 @@ describe("PF2e hit point reader", () => {
     expect(readHpChange("t", undefined, undefined, false)).toEqual([]);
   });
 });
+
+describe("PF2e visibility and scene isolation", () => {
+  const local = { ...strike(), speaker: { token: "tokA", scene: "s1" } };
+  it("ignores private, blind and rerolled messages", () => {
+    expect(readChatMessage({ ...local, visible: false }, "s1")).toEqual([]);
+    expect(readChatMessage({ ...local, isContentVisible: false }, "s1")).toEqual([]);
+    expect(readChatMessage(strike({isReroll: true}))).toEqual([]);
+  });
+  it("checks scene before collapsing UUIDs and rejects mismatched speakers", () => {
+    expect(readChatMessage(local, "other")).toEqual([]);
+    expect(readChatMessage(strike(), "s1")).toEqual([]);
+    expect(readChatMessage({ ...strike(), speaker: { token: "B" } })).toEqual([]);
+    expect(readChatMessage({ ...local, speaker: { token: "tokA", scene: "s2" } }, "s2")[0])
+      .toMatchObject({tokenId: "tokA", targetTokenId: undefined});
+    expect(readChatMessage(local, "s1")[0]).toMatchObject({targetTokenId: "tokB"});
+  });
+  it("does not throw when context options are malformed", () => {
+    expect(readChatMessage(strike({options: {foo: true}}))).toEqual([]);
+    expect(readChatMessage(strike({domains: 9}))).toEqual([]);
+  });
+});

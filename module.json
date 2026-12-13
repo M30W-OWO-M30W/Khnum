@@ -1,9 +1,9 @@
 {
   "id": "khnum",
-  "title": "Khnum (working name) — Animated Figures",
-  "description": "Animated 3D figures drawn into Foundry's own 2D canvas. Development build.",
-  "version": "0.0.1",
-  "compatibility": { "minimum": "14", "verified": "14" },
+  "title": "Khnum — The Sunken Bell",
+  "description": "An experimental 3D encounter and optional animated miniatures for the Pathfinder Second Edition canvas. Use the bell in Token controls to play.",
+  "version": "0.1.0",
+  "compatibility": { "minimum": "14.371", "maximum": "14" },
   "esmodules": ["dist/module.js"],
   "languages": [{ "lang": "en", "name": "English", "path": "lang/en.json" }],
   "relationships": { "systems": [{ "id": "pf2e", "type": "system" }] }
